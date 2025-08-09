@@ -1,0 +1,183 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Payment Page - Vehicle Rental</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(120deg, #e0f7fa 0%, #80deea 100%);
+    color: #004d40;
+    margin: 0; padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  h1 {
+    margin-bottom: 30px;
+    font-size: 2.5rem;
+    font-weight: 700;
+  }
+
+  form {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 20px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+    max-width: 450px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  label {
+    font-weight: 600;
+    font-size: 1.1rem;
+  }
+
+  select, input[type="text"], input[type="number"], input[type="tel"] {
+    width: 100%;
+    padding: 12px 15px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1.5px solid #00796b;
+    outline: none;
+    transition: border-color 0.3s ease;
+  }
+
+  select:focus, input[type="text"]:focus, input[type="number"]:focus, input[type="tel"]:focus {
+    border-color: #004d40;
+  }
+
+  button.submit-btn {
+    margin-top: 10px;
+    padding: 14px;
+    background: #00796b;
+    border: none;
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 700;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 8px 25px rgba(0, 121, 107, 0.6);
+    transition: background-color 0.3s ease;
+  }
+
+  button.submit-btn:hover {
+    background: #004d40;
+  }
+
+  /* Hide card details by default */
+  .card-details, .upi-details {
+    display: none;
+    flex-direction: column;
+    gap: 15px;
+  }
+</style>
+</head>
+<body>
+
+  <h1>Complete Your Payment</h1>
+
+  <form id="paymentForm">
+    <label for="paymentMode">Select Payment Mode</label>
+    <select id="paymentMode" name="paymentMode" required>
+      <option value="" disabled selected>Select mode</option>
+      <option value="cash">Cash</option>
+      <option value="upi">UPI</option>
+      <option value="creditCard">Credit Card</option>
+      <option value="debitCard">Debit Card</option>
+    </select>
+
+    <!-- UPI input -->
+    <div class="upi-details" id="upiDetails">
+      <label for="upiId">Enter UPI ID</label>
+      <input type="text" id="upiId" name="upiId" placeholder="example@upi" />
+    </div>
+
+    <!-- Card details inputs -->
+    <div class="card-details" id="cardDetails">
+      <label for="cardNumber">Card Number</label>
+      <input type="tel" id="cardNumber" name="cardNumber" maxlength="19" placeholder="1234 5678 9012 3456" />
+
+      <label for="cardExpiry">Expiry Date (MM/YY)</label>
+      <input type="text" id="cardExpiry" name="cardExpiry" maxlength="5" placeholder="MM/YY" />
+
+      <label for="cardCVC">CVC</label>
+      <input type="number" id="cardCVC" name="cardCVC" maxlength="4" placeholder="123" />
+    </div>
+
+    <button type="submit" class="submit-btn">Pay Now</button>
+  </form>
+
+  <script>
+    const paymentModeSelect = document.getElementById('paymentMode');
+    const upiDetails = document.getElementById('upiDetails');
+    const cardDetails = document.getElementById('cardDetails');
+    const paymentForm = document.getElementById('paymentForm');
+
+    paymentModeSelect.addEventListener('change', () => {
+      const mode = paymentModeSelect.value;
+      if (mode === 'upi') {
+        upiDetails.style.display = 'flex';
+        cardDetails.style.display = 'none';
+      } else if (mode === 'creditCard' || mode === 'debitCard') {
+        cardDetails.style.display = 'flex';
+        upiDetails.style.display = 'none';
+      } else {
+        upiDetails.style.display = 'none';
+        cardDetails.style.display = 'none';
+      }
+    });
+
+    paymentForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const mode = paymentModeSelect.value;
+      if (!mode) {
+        alert('Please select a payment mode.');
+        return;
+      }
+
+      if (mode === 'upi') {
+        const upiId = document.getElementById('upiId').value.trim();
+        if (!upiId) {
+          alert('Please enter your UPI ID.');
+          return;
+        }
+      }
+
+      if (mode === 'creditCard' || mode === 'debitCard') {
+        const cardNumber = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+        const cardExpiry = document.getElementById('cardExpiry').value.trim();
+        const cardCVC = document.getElementById('cardCVC').value.trim();
+
+        if (!cardNumber || cardNumber.length < 13 || cardNumber.length > 19 || !/^\d+$/.test(cardNumber)) {
+          alert('Please enter a valid card number.');
+          return;
+        }
+
+        if (!/^\d{2}\/\d{2}$/.test(cardExpiry)) {
+          alert('Please enter expiry date in MM/YY format.');
+          return;
+        }
+
+        if (!cardCVC || cardCVC.length < 3 || cardCVC.length > 4 || !/^\d+$/.test(cardCVC)) {
+          alert('Please enter a valid CVC.');
+          return;
+        }
+      }
+
+      alert(`Payment successful via ${mode === 'cash' ? 'Cash' : mode === 'upi' ? 'UPI' : mode === 'creditCard' ? 'Credit Card' : 'Debit Card'}!`);
+
+      // Redirect to dashboard automatically after payment success alert
+      window.location.href = 'dashboard.html';
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vehicle Rental with Bargain</title>
+  <style>
+    body {
+      margin: 0; padding: 40px 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(120deg, #e0f7fa 0%, #80deea 100%);
+      color: #004d40;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      margin-bottom: 30px;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    form {
+      background: white;
+      padding: 30px 40px;
+      border-radius: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+      max-width: 450px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    select,
+    input[type="number"],
+    input[type="file"],
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1.5px solid #00796b;
+      outline: none;
+      transition: border-color 0.3s ease;
+      cursor: pointer;
+    }
+
+    select:focus,
+    input[type="number"]:focus,
+    input[type="file"]:focus,
+    input[type="text"]:focus {
+      border-color: #004d40;
+    }
+
+    input[type="file"] {
+      padding: 6px 15px;
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[readonly] {
+      background: #f0f0f0;
+      cursor: default;
+    }
+
+    button.submit-btn {
+      margin-top: 10px;
+      padding: 14px;
+      background: #00796b;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 121, 107, 0.6);
+      transition: background-color 0.3s ease;
+    }
+
+    button.submit-btn:hover {
+      background: #004d40;
+    }
+
+    .back-btn {
+      margin-top: 20px;
+      background: transparent;
+      color: #00796b;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: underline;
+      padding: 0;
+      width: auto;
+      box-shadow: none;
+    }
+
+    .back-btn:hover {
+      color: #004d40;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Vehicle Rental with Bargain</h1>
+
+  <form id="rentalForm" enctype="multipart/form-data">
+    <label for="vehicleType">Select Vehicle Type</label>
+    <select id="vehicleType" name="vehicleType" required>
+      <option value="" disabled selected>Select vehicle</option>
+      <option value="car">Car</option>
+      <option value="bike">Bike</option>
+      <option value="truck">Truck</option>
+    </select>
+
+    <label for="drivingLicense">Upload Driving License</label>
+    <input type="file" id="drivingLicense" name="drivingLicense" accept=".jpg,.jpeg,.png,.pdf" required />
+
+    <label for="hours">Rental Duration (hours)</label>
+    <input type="number" id="hours" name="hours" min="1" max="24" value="1" required />
+
+    <label for="basePrice">Base Price per Hour (₹)</label>
+    <input type="number" id="basePrice" name="basePrice" readonly placeholder="Select vehicle first" />
+
+    <label for="totalPrice">Total Price (₹)</label>
+    <input type="number" id="totalPrice" name="totalPrice" readonly placeholder="Calculated automatically" />
+
+    <label for="bargainPrice">Your Price Offer (₹, optional)</label>
+    <input type="number" id="bargainPrice" name="bargainPrice" min="0" placeholder="Enter your bargain price" />
+
+    <button type="submit" class="submit-btn">Submit Rental</button>
+  </form>
+
+  <button class="back-btn" onclick="window.location.href='dashboard.html'">Back to Dashboard</button>
+
+  <script>
+     const vehicleType = document.getElementById('vehicleType');
+const hoursInput = document.getElementById('hours');
+const basePriceInput = document.getElementById('basePrice');
+const totalPriceInput = document.getElementById('totalPrice');
+const bargainPriceInput = document.getElementById('bargainPrice');
+const form = document.getElementById('rentalForm');
+
+// Fixed prices per hour in ₹
+const prices = {
+  car: 500,
+  bike: 300,
+  truck: 100
+};
+
+// Update base price and total price when vehicle or hours change
+function updatePrices() {
+  const vehicle = vehicleType.value;
+  const hours = parseInt(hoursInput.value) || 1;
+
+  if (vehicle && prices[vehicle]) {
+    basePriceInput.value = prices[vehicle];
+    totalPriceInput.value = prices[vehicle] * hours;
+  } else {
+    basePriceInput.value = '';
+    totalPriceInput.value = '';
+  }
+}
+
+vehicleType.addEventListener('change', () => {
+  updatePrices();
+  bargainPriceInput.value = ''; // clear bargain on vehicle change
+});
+
+hoursInput.addEventListener('input', () => {
+  updatePrices();
+});
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+
+  const vehicle = vehicleType.value;
+  const licenseFile = form.drivingLicense.files[0];
+  const hours = parseInt(hoursInput.value);
+  const basePrice = parseFloat(basePriceInput.value);
+  const totalPrice = parseFloat(totalPriceInput.value);
+  const bargainPrice = parseFloat(bargainPriceInput.value);
+
+  if (!vehicle || !licenseFile || !hours || !basePrice) {
+    alert('Please fill out all required fields and upload your driving license.');
+    return;
+  }
+
+  if (licenseFile.size > 5 * 1024 * 1024) {
+    alert('Driving license file size must be under 5MB.');
+    return;
+  }
+
+  if (bargainPrice && bargainPrice > 0) {
+    if (bargainPrice < (totalPrice / 2)) {
+      alert(`Your bargain price ₹${bargainPrice} is too low. Minimum allowed is ₹${(totalPrice / 2).toFixed(2)}.`);
+      return;
+    }
+  }
+
+  const finalPrice = (bargainPrice && bargainPrice > 0) ? bargainPrice : totalPrice;
+
+  // Redirect to payment page with query parameters
+  const params = new URLSearchParams({
+    vehicle: vehicle,
+    hours: hours,
+    finalPrice: finalPrice.toFixed(2)
+  });
+  window.location.href = 'payment.html?' + params.toString();
+});
+
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+<style>
+    
+</style>
+</head>
+<body style="margin:0; padding:0; font-family:Arial, sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; background:#80deea;">
+
+<div style="background:rgba(255,255,255,0.15); backdrop-filter:blur(10px); padding:20px; border-radius:12px; width:90%; max-width:300px; box-shadow:0px 4px 20px rgba(0,0,0,0.3); text-align:center; background:white;">
+    <h2 style="color:black; margin-bottom:20px;">Login</h2>
+
+    <input type="email" id="loginEmail" placeholder="Email" required 
+        style="width:90%; padding:10px; margin:8px 0; border-radius:6px; outline:none; border-color: #04b2ec;">
+    
+    <input type="password" id="loginPassword" placeholder="Password" required 
+        style="width:90%; padding:10px; margin:8px 0;  border-radius:6px; outline:none;border-color: #04b2ec">
+
+    <button onclick="login()" 
+        style="width:100%; padding:10px; background:#14d8cb; color:white; border:none; border-radius:6px; font-size:16px; cursor:pointer; margin-top:5px;">
+        Login
+    </button>
+
+    <p style="color:black; margin-top:10px;"><i>Don't have an account?</i> 
+        <a href="signup.html" style="color:#14d8cb; text-decoration:none;">Sign Up</a>
+    </p>
+</div>
+
+<script>
+function login() {
+    let email = document.getElementById("loginEmail").value.trim();
+    let password = document.getElementById("loginPassword").value.trim();
+
+    if (!email || !password) {
+        alert("Please enter both email and password!");
+        return;
+    }
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+
+    let foundUser = users.find(user => user.email === email && user.password === password);
+
+    if (foundUser) {
+        localStorage.setItem("loggedInUser", JSON.stringify(foundUser));
+        alert("Login successful!");
+        window.location.href = "dashboard.html";
+    } else {
+        alert("Invalid email or password!");
+    }
+}
+</script>
+
+</body>
+</html>
